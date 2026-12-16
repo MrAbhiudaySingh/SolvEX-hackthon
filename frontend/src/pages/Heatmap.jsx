@@ -9,9 +9,10 @@ const color = (t) => (t > 0.75 ? '#ff3b30' : t > 0.5 ? '#ff9500' : t > 0.25 ? '#
 export function HeatmapView({ points }) {
   const located = points.filter((p) => p.lat && p.lng)
   if (!located.length) return <Empty>No mapped complaints in this range.</Empty>
-  const center = [located.reduce((s, p) => s + p.lat, 0) / located.length, located.reduce((s, p) => s + p.lng, 0) / located.length]
+  // Zoom to fit every pin, with room for the largest circles at the edges.
+  const bounds = located.map((p) => [p.lat, p.lng])
   return (
-    <MapContainer center={center} zoom={16} scrollWheelZoom={false}>
+    <MapContainer bounds={bounds} boundsOptions={{ padding: [48, 48], maxZoom: 17 }} scrollWheelZoom={false}>
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution="&copy; OpenStreetMap contributors" maxZoom={19} />
       {located.map((p) => (
