@@ -11,7 +11,7 @@ export function HeatmapView({ points }) {
   if (!located.length) return <Empty>No mapped complaints in this range.</Empty>
   const center = [located.reduce((s, p) => s + p.lat, 0) / located.length, located.reduce((s, p) => s + p.lng, 0) / located.length]
   return (
-    <MapContainer center={center} zoom={17} scrollWheelZoom={false}>
+    <MapContainer center={center} zoom={16} scrollWheelZoom={false}>
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution="&copy; OpenStreetMap contributors" maxZoom={19} />
       {located.map((p) => (
