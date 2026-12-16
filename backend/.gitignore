@@ -27,3 +27,6 @@ Thumbs.db
 /resources/spa.html
 /public/assets/
 /public/woxsen-campus.webp
+/public/manifest.webmanifest
+/public/icon-*.png
+/public/apple-touch-icon.png
