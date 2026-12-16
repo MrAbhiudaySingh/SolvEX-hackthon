@@ -3,7 +3,7 @@
 Clubs, hostels and departments still run requests on WhatsApp, Excel and paper. SolvEX digitizes campus complaints, community ideas, lost & found and venue booking, with status tracking and an admin view.
 
 - `backend/`: Laravel 12 REST API (PHP 8.2+, SQLite by default, MySQL supported)
-- `frontend/`: React UI (being built by the UI teammate)
+- `frontend/`: React UI (Vite, Apple-inspired design). Run `npm install` then `npm run dev`, or use `frontend/start.ps1` on Windows to start both servers
 
 The full endpoint guide for the UI is in [backend/API.md](backend/API.md).
 

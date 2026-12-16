@@ -1,0 +1,15 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Deploys SolvEX (Laravel API + React UI) as one free Docker web service.
+services:
+  - type: web
+    name: solvex
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: RESEED_ON_START
+        value: "true"
