@@ -24,8 +24,8 @@ RUN docker-php-ext-install opcache \
 
 WORKDIR /var/www/html
 COPY --from=vendor /app ./
-COPY --from=ui /ui/dist/assets ./public/assets
-COPY --from=ui /ui/dist/index.html ./resources/spa.html
+COPY --from=ui /ui/dist/ ./public/
+RUN mv public/index.html resources/spa.html
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/start.sh /usr/local/bin/start-solvex
 RUN sed -i 's/\r$//' /usr/local/bin/start-solvex && chmod +x /usr/local/bin/start-solvex \

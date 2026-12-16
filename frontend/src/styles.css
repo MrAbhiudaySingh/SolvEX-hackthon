@@ -44,6 +44,10 @@ p { margin: 0 0 8px; }
 .eyebrow { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 
 /* ---------- shell ---------- */
+.mobile-bar { display: none; position: sticky; top: 0; z-index: 50; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: rgba(246, 246, 248, 0.8); backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px); border-bottom: 1px solid var(--line); }
+.mobile-bar .brand { padding: 0; font-size: 17px; }
 .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
 .side {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
@@ -95,7 +99,13 @@ p { margin: 0 0 8px; }
 .split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
 @media (max-width: 1080px) { .g3, .g4, .split { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 780px) {
-  .app { grid-template-columns: 1fr; } .side { position: static; height: auto; }
+  .app { grid-template-columns: 1fr; }
+  .mobile-bar { display: flex; }
+  .side { position: fixed; z-index: 60; left: 0; top: 0; bottom: 0; width: min(280px, 82vw); height: 100%;
+    background: rgba(246, 246, 248, 0.96); transform: translateX(-102%); transition: transform .28s var(--ease);
+    box-shadow: 0 0 40px rgba(0,0,0,.12); }
+  .menu-open .side { transform: none; }
+  .scrim { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.25); }
   .main { padding: 20px 18px 60px; } .topbar { margin: -20px -18px 20px; padding: 10px 18px; }
   .g2, .g3, .g4, .split { grid-template-columns: 1fr; } h1 { font-size: 28px; }
 }
@@ -263,8 +273,6 @@ tr.click:hover td { background: #fafafc; }
 .ev.pending { background: rgba(255,149,0,.1); color: #a34700; border-left-color: var(--orange); }
 
 /* ---------- maps, flows, qr ---------- */
-.leaflet-container { height: 480px; border-radius: var(--r); font-family: inherit; }
-.leaflet-tile-pane { filter: grayscale(1) brightness(1.04) contrast(.88); }
 .flow-wrap { height: 600px; border-radius: var(--r); background: #fbfbfd; border: 1px solid var(--line); overflow: hidden; }
 .palette { display: flex; flex-direction: column; gap: 8px; }
 .palette-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: grab; background: #fff; display: flex; align-items: center; gap: 10px; transition: box-shadow .15s; }
@@ -285,3 +293,32 @@ tr.click:hover td { background: #fafafc; }
 .big-number { font-size: 48px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
 .code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); }
 .token-box { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; background: var(--fill-2); padding: 12px 14px; border-radius: 12px; word-break: break-all; font-size: 13px; }
+
+/* ---------- Woxsen campus heatmap (render from the ECHO project) ---------- */
+.campus-map { position: relative; width: 100%; aspect-ratio: 1858 / 594; border-radius: 18px;
+  background: radial-gradient(120% 90% at 50% 40%, #fbfbfd 0%, #eef0f4 100%); overflow: hidden; }
+.campus-map img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; }
+.campus-pin { position: absolute; transform: translate(-50%, -50%); border: 0; padding: 0; cursor: pointer; border-radius: 50%;
+  background: color-mix(in srgb, var(--pin) 30%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--pin) 55%, transparent);
+  transition: transform .2s ease, background .2s ease; }
+.campus-pin::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--pin); opacity: .35;
+  animation: campus-pulse 2.4s ease-out infinite; }
+.campus-pin.on, .campus-pin:hover { transform: translate(-50%, -50%) scale(1.12); background: color-mix(in srgb, var(--pin) 45%, transparent); }
+.campus-dot { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; transform: translate(-50%, -50%); border-radius: 50%;
+  background: var(--pin); box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0,0,0,.25); }
+@keyframes campus-pulse { from { transform: scale(.6); opacity: .45 } to { transform: scale(1.5); opacity: 0 } }
+.campus-tip { position: absolute; transform: translate(-50%, calc(-100% - 22px)); z-index: 5; pointer-events: none;
+  display: flex; flex-direction: column; gap: 2px; min-width: 170px; padding: 10px 12px; border-radius: 12px; font-size: 13px;
+  background: rgba(255,255,255,.86); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 8px 30px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.08); }
+.campus-legend { position: absolute; right: 14px; bottom: 12px; display: flex; gap: 12px; padding: 6px 10px; border-radius: 999px; font-size: 12px;
+  color: #6e6e73; background: rgba(255,255,255,.75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.campus-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.campus-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.campus-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 18px; }
+@media (max-width: 700px) {
+  .campus-map { min-width: 760px; }
+  .campus-legend { gap: 8px; font-size: 11px; }
+}
+
+.hotspots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-gap: 24px; }

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './auth'
 import { Spinner } from './components/ui'
@@ -41,10 +42,17 @@ const NAV = [
 function Layout({ children }) {
   const { user, logout, isStaff, isAdmin } = useAuth()
   const { pathname } = useLocation()
+  const [menu, setMenu] = useState(false)
+  useEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [pathname])
   const can = (role) => !role || (role === 'staff' && isStaff) || (role === 'admin' && isAdmin) || (role === 'student' && !isStaff)
   return (
-    <div className="app">
-      <nav className="side" aria-label="Main">
+    <div className={'app' + (menu ? ' menu-open' : '')}>
+      <header className="mobile-bar">
+        <div className="brand"><div className="brand-mark">S</div>SolvEX</div>
+        <button className="btn ghost sm" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="main-nav">{menu ? 'Close' : 'Menu'}</button>
+      </header>
+      {menu && <div className="scrim" onClick={() => setMenu(false)} />}
+      <nav className="side" id="main-nav" aria-label="Main">
         <div className="brand"><div className="brand-mark">S</div>SolvEX</div>
         {NAV.filter((g) => can(g.role)).map((g) => (
           <div key={g.group || 'main'}>

@@ -50,6 +50,7 @@ class InsightsService
                 return $p + [
                     'name' => $loc?->name, 'building' => $loc?->building, 'type' => $loc?->type,
                     'lat' => $loc?->lat, 'lng' => $loc?->lng,
+                    'map_x' => $loc?->map_x, 'map_y' => $loc?->map_y,
                     'intensity' => $max ? round($p['weight'] / $max, 3) : 0,  // 0..1 for colour scale
                 ];
             })->sortByDesc('weight')->values(),
