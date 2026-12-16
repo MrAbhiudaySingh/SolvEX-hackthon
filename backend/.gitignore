@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# built React app (copied in by the Dockerfile)
+/resources/spa.html
+/public/assets/
