@@ -36,6 +36,7 @@ class MetaController extends Controller
         $data = $r->validate([
             'name' => 'required|string|max:120', 'code' => 'required|alpha_dash|unique:locations,code',
             'building' => 'nullable|string', 'type' => 'nullable|string', 'lat' => 'nullable|numeric', 'lng' => 'nullable|numeric',
+            'map_x' => 'nullable|numeric|between:0,1', 'map_y' => 'nullable|numeric|between:0,1',
             'aliases' => 'nullable|array',
         ]);
         $loc = Location::create($data);

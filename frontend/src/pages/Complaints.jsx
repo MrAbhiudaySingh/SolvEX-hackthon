@@ -1,55 +1,55 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { post } from '../api'
 import { useAuth } from '../auth'
 import { useFetch, useMeta } from '../hooks'
-import { Card, Empty, Loader, PageHead, Pager, Priority, Segmented, Select, Status } from '../components/ui'
+import { AsyncButton, Empty, Loader, PageHead, Pager, Priority, Row, Segmented, Select, Status } from '../components/ui'
+import Icon from '../components/Icon'
 import { ago, label } from '../format'
 
-/** Student: "My complaints". Staff: department queue. Admin: everything. */
+/** Student: "My requests". Staff: department queue. Admin: everything. */
 export default function Complaints({ staff }) {
-  const nav = useNavigate()
   const meta = useMeta()
   const { isAdmin } = useAuth()
   const [f, setF] = useState({ status: staff ? 'active' : '', category: '', priority: '', sort: staff ? 'priority' : 'newest', q: '', assigned_to_me: '', page: 1 })
   const set = (k) => (v) => setF({ ...f, [k]: v, page: 1 })
-  const { data, loading, error } = useFetch('/complaints', { ...f, scope: staff ? '' : 'mine' })
+  const { data, loading, error, reload } = useFetch('/complaints', { ...f, scope: staff ? '' : 'mine' })
+  const [note, setNote] = useState('')
 
   return (
     <>
-      <PageHead title={staff ? 'Queue' : 'My complaints'}
+      <PageHead title={staff ? 'Queue' : 'My requests'}
         lead={staff ? (isAdmin ? 'Every open request across campus, most urgent first.' : 'Requests routed to your department.') : 'Everything you’ve reported, and where it stands.'}>
-        {!staff && <Link className="btn" to="/report">New report</Link>}
+        {!staff && <Link className="btn" to="/report"><Icon name="plus" />New Report</Link>}
+        {staff && isAdmin && (
+          <AsyncButton className="btn ghost" onClick={async () => { const r = await post('/admin/complaints/recalculate-priority'); setNote(`Re-scored ${r.recalculated} active requests.`); reload() }}>
+            <Icon name="refresh" />Recalculate Priorities
+          </AsyncButton>
+        )}
       </PageHead>
+      {note && <div className="alert green" role="status">{note}</div>}
+
+      <input className="search search-bar" type="search" placeholder="Search title or code" value={f.q} onChange={(e) => set('q')(e.target.value)}
+        style={{ maxWidth: 420, marginBottom: 10 }} aria-label="Search" />
       <div className="filters">
-        <input placeholder="Search title or code" value={f.q} onChange={(e) => set('q')(e.target.value)} style={{ minWidth: 220 }} />
-        <Select value={f.status} onChange={set('status')} placeholder="Any status" options={[{ value: 'active', label: 'Active' }, ...(meta?.statuses || []).map((s) => ({ value: s, label: label(s) }))]} />
-        <Select value={f.category} onChange={set('category')} placeholder="Any category" options={meta?.categories || []} />
-        {staff && <Select value={f.priority} onChange={set('priority')} placeholder="Any priority" options={meta?.priorities || []} />}
-        {staff && <Segmented value={f.assigned_to_me ? 'me' : 'all'} onChange={(v) => set('assigned_to_me')(v === 'me' ? '1' : '')} options={[['all', 'All'], ['me', 'Assigned to me']]} />}
-        <div className="right"><Segmented value={f.sort} onChange={set('sort')} options={[['priority', 'Priority'], ['newest', 'Newest'], ['upvotes', 'Most affected']]} /></div>
+        <Segmented value={f.sort} onChange={set('sort')} label="Sort" options={[['priority', 'Priority'], ['newest', 'Newest'], ['upvotes', 'Most affected']]} />
+        {staff && <Segmented value={f.assigned_to_me ? 'me' : 'all'} onChange={(v) => set('assigned_to_me')(v === 'me' ? '1' : '')} label="Assignee" options={[['all', 'Everyone'], ['me', 'Mine']]} />}
+        <Select value={f.status} onChange={set('status')} placeholder="Any status" aria-label="Status"
+          options={[{ value: 'active', label: 'Active' }, ...(meta?.statuses || []).map((s) => ({ value: s, label: label(s) }))]} />
+        <Select value={f.category} onChange={set('category')} placeholder="Any category" aria-label="Category" options={meta?.categories || []} />
+        {staff && <Select value={f.priority} onChange={set('priority')} placeholder="Any priority" aria-label="Priority" options={meta?.priorities || []} />}
       </div>
-      <Card>
-        <Loader loading={loading} error={error}>
-          {data?.data.length ? (
-            <table>
-              <thead><tr><th>Issue</th><th>Location</th>{staff && <th>Assignee</th>}<th>Affected</th><th>Priority</th><th>Status</th></tr></thead>
-              <tbody>
-                {data.data.map((c) => (
-                  <tr key={c.id} className="click" onClick={() => nav(`/complaints/${c.id}`)}>
-                    <td><div style={{ fontWeight: 500 }}>{c.title}</div><div className="small muted">{c.code} · {label(c.category)} · {ago(c.created_at)}{c.is_anonymous && ' · anonymous'}</div></td>
-                    <td className="muted">{c.location?.name || '—'}</td>
-                    {staff && <td className="muted">{c.assignee?.name || '—'}</td>}
-                    <td>{c.upvotes_count + 1}</td>
-                    <td><Priority value={c.priority} /></td>
-                    <td><Status value={c.status} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : <Empty>No complaints match.</Empty>}
-          <Pager data={data} onPage={(p) => setF({ ...f, page: p })} />
-        </Loader>
-      </Card>
+
+      <Loader loading={loading && !data} error={error}>
+        <div className="rows">
+          {data?.data.length ? data.data.map((c) => (
+            <Row key={c.id} to={`/complaints/${c.id}`} title={c.title}
+              sub={[c.code, c.location?.name, staff && (c.assignee?.name || 'Unassigned'), `${c.upvotes_count + 1} affected`, ago(c.created_at)].filter(Boolean).join(' · ')}
+              end={<span className="row gap-s" style={{ justifyContent: 'flex-end' }}>{staff && <span className="hide-phone"><Priority value={c.priority} /></span>}<Status value={c.status} /></span>} />
+          )) : <Empty icon="search" title="No requests match">Try a different filter.</Empty>}
+        </div>
+        <Pager data={data} onPage={(p) => setF({ ...f, page: p })} />
+      </Loader>
     </>
   )
 }

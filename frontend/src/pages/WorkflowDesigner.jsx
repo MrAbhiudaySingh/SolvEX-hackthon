@@ -132,8 +132,8 @@ function Designer() {
       </PageHead>
 
       {current && (
-        <div className="grid" style={{ gridTemplateColumns: '220px minmax(0,1fr) 280px', alignItems: 'start' }}>
-          <Card title="Steps">
+        <div className="wf-layout">
+          <Card title="Steps" className="wf-palette">
             <div className="palette">
               {palette.map((p) => (
                 <div key={p.type} className="palette-item" draggable onDragStart={(e) => { e.dataTransfer.setData('application/wf-node', p.type); e.dataTransfer.effectAllowed = 'move' }}

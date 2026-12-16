@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth'
-import { Card, ErrorBox, Field } from '../components/ui'
+import { ErrorBox, Field } from '../components/ui'
 
 const DEMO = [
   ['student1@campus.test', 'Student'], ['maintenance@campus.test', 'Maintenance'],
@@ -21,30 +21,29 @@ export default function Login() {
 
   return (
     <div className="login-wrap">
-      <div className="login">
-        <div className="brand-mark" style={{ width: 52, height: 52, borderRadius: 14, fontSize: 22, margin: '0 auto 18px' }}>S</div>
-        <h1>{mode === 'login' ? 'Sign in to SolvEX' : 'Create your account'}</h1>
-        <p className="lead" style={{ marginBottom: 24 }}>Campus requests, from report to resolved.</p>
-        <Card>
+      <div className="login page">
+        <div className="brand-mark" aria-hidden="true">S</div>
+        <h1>{mode === 'login' ? 'Welcome to SolvEX' : 'Create your account'}</h1>
+        <p className="lead">Campus requests, from report to resolved.</p>
+        <form className="card" onSubmit={submit}>
           <ErrorBox error={error} />
-          <form onSubmit={submit}>
-            {mode === 'register' && <Field label="Name"><input value={form.name} onChange={set('name')} required autoComplete="name" /></Field>}
-            <Field label="Email"><input type="email" value={form.email} onChange={set('email')} required autoComplete="email" placeholder="you@campus.test" /></Field>
-            <Field label="Password"><input type="password" value={form.password} onChange={set('password')} required autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></Field>
-            <button className="btn lg" style={{ width: '100%' }} disabled={busy}>{mode === 'login' ? 'Continue' : 'Create account'}</button>
-          </form>
-          <div className="divider" />
-          <p className="small muted" style={{ textAlign: 'center', margin: 0 }}>
+          {mode === 'register' && <Field label="Name"><input value={form.name} onChange={set('name')} required autoComplete="name" /></Field>}
+          <Field label="Email"><input type="email" value={form.email} onChange={set('email')} required autoComplete="email" inputMode="email" placeholder="you@campus.test" /></Field>
+          <Field label="Password"><input type="password" value={form.password} onChange={set('password')} required minLength={mode === 'register' ? 8 : undefined} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></Field>
+          <button className="btn lg block" disabled={busy}>{busy ? 'Signing in…' : mode === 'login' ? 'Sign In' : 'Create Account'}</button>
+          <p className="small muted" style={{ textAlign: 'center', margin: '16px 0 0' }}>
             {mode === 'login'
-              ? <>New to SolvEX? <a href="#" onClick={(e) => { e.preventDefault(); setMode('register') }}>Create an account</a></>
-              : <>Already have an account? <a href="#" onClick={(e) => { e.preventDefault(); setMode('login') }}>Sign in</a></>}
+              ? <>New here? <button type="button" className="btn plain sm" onClick={() => setMode('register')}>Create an account</button></>
+              : <>Have an account? <button type="button" className="btn plain sm" onClick={() => setMode('login')}>Sign in</button></>}
           </p>
-        </Card>
-        <p className="small muted mb">Try a demo account</p>
-        <div className="demo-accounts">
-          {DEMO.map(([email, role]) => <button key={email} className="chip" disabled={busy} onClick={() => run(() => login(email, 'password'))}>{role}</button>)}
+        </form>
+        <div className="demo">
+          <p className="small muted">Try a demo account</p>
+          <div className="chips">
+            {DEMO.map(([email, role]) => <button type="button" key={email} className="chip" disabled={busy} onClick={() => run(() => login(email, 'password'))}>{role}</button>)}
+          </div>
+          <p className="small" style={{ marginTop: 18 }}><Link to="/whistleblow">Make a confidential report without signing in</Link></p>
         </div>
-        <p className="small mt"><Link to="/whistleblow">Make a confidential report without signing in</Link></p>
       </div>
     </div>
   )

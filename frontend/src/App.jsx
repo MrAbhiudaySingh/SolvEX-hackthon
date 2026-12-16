@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, NavLink, Route, Routes, useLocation, matchPath } from 'react-router-dom'
 import { useAuth } from './auth'
-import { Spinner } from './components/ui'
+import { Modal, Row, Spinner } from './components/ui'
 import Icon from './components/Icon'
+import Glass from './components/Glass'
 import ErrorBoundary from './components/ErrorBoundary'
 import Login from './pages/Login'
 import Home from './pages/Home'
@@ -22,60 +23,126 @@ import Copilot from './pages/Copilot'
 import WorkflowDesigner from './pages/WorkflowDesigner'
 import Admin from './pages/Admin'
 
-const NAV = [
-  { group: null, items: [
-    ['/', 'home', 'Home'], ['/report', 'edit', 'Report an issue'], ['/complaints', 'list', 'My complaints', 'student'],
-    ['/whistleblow', 'shield', 'Confidential report'],
-  ] },
-  { group: 'Campus', items: [
-    ['/board', 'megaphone', 'Issue board'], ['/heatmap', 'map', 'Heatmap'], ['/suggestions', 'bulb', 'Ideas'],
-    ['/projects', 'rocket', 'Projects'], ['/lost-found', 'search', 'Lost & found'], ['/booking', 'calendar', 'Venues'],
-  ] },
-  { group: 'Staff', role: 'staff', items: [
-    ['/queue', 'tray', 'Queue'], ['/approvals', 'check', 'Approvals'], ['/insights', 'chart', 'Insights'],
-  ] },
-  { group: 'Admin', role: 'admin', items: [
-    ['/copilot', 'sparkles', 'Copilot'], ['/workflows', 'flow', 'Workflows'], ['/admin', 'gear', 'Settings'],
-  ] },
+// [path, icon, label, tint, role]
+const ALL = {
+  home: ['/', 'home', 'Home', '#0a84ff'],
+  report: ['/report', 'edit', 'Report', '#0a84ff'],
+  mine: ['/complaints', 'list', 'My requests', '#5e5ce6', 'student'],
+  board: ['/board', 'megaphone', 'Issue board', '#34c759'],
+  heatmap: ['/heatmap', 'map', 'Heatmap', '#ff9500'],
+  ideas: ['/suggestions', 'bulb', 'Ideas', '#ffb340'],
+  projects: ['/projects', 'rocket', 'Projects', '#ff375f'],
+  lost: ['/lost-found', 'package', 'Lost & found', '#30b0c7'],
+  venues: ['/booking', 'calendar', 'Venues', '#bf5af2'],
+  confidential: ['/whistleblow', 'shield', 'Confidential', '#636366'],
+  queue: ['/queue', 'tray', 'Queue', '#0a84ff', 'staff'],
+  approvals: ['/approvals', 'approve', 'Approvals', '#34c759', 'staff'],
+  insights: ['/insights', 'chart', 'Insights', '#ff9f0a', 'staff'],
+  copilot: ['/copilot', 'sparkles', 'Copilot', '#5e5ce6', 'admin'],
+  workflows: ['/workflows', 'flow', 'Workflows', '#30b0c7', 'admin'],
+  admin: ['/admin', 'gear', 'Settings', '#8e8e93', 'admin'],
+}
+const GROUPS = [
+  [null, ['home', 'report', 'mine', 'confidential']],
+  ['Campus', ['board', 'heatmap', 'ideas', 'projects', 'lost', 'venues']],
+  ['Staff', ['queue', 'approvals', 'insights']],
+  ['Admin', ['copilot', 'workflows', 'admin']],
 ]
+const TITLES = [
+  ['/complaints/:id', 'Request'], ['/board/:id', 'Issue'], ['/projects/:id', 'Project'],
+  ...Object.values(ALL).map(([p, , l]) => [p, l]),
+]
+
+function useCan() {
+  const { isStaff, isAdmin } = useAuth()
+  return (role) => !role || (role === 'staff' && isStaff) || (role === 'admin' && isAdmin) || (role === 'student' && !isStaff)
+}
 
 function Layout({ children }) {
   const { user, logout, isStaff, isAdmin } = useAuth()
   const { pathname } = useLocation()
-  const [menu, setMenu] = useState(false)
-  useEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [pathname])
-  const can = (role) => !role || (role === 'staff' && isStaff) || (role === 'admin' && isAdmin) || (role === 'student' && !isStaff)
+  const can = useCan()
+  const [more, setMore] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => { setMore(false); window.scrollTo(0, 0) }, [pathname])
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 44)
+    on(); window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
+
+  const tabs = isAdmin ? ['home', 'queue', 'approvals', 'copilot'] : isStaff ? ['home', 'queue', 'approvals', 'insights'] : ['home', 'report', 'mine', 'board']
+  const inMore = (k) => !tabs.includes(k)
+  const title = TITLES.find(([p]) => matchPath({ path: p, end: true }, pathname))?.[1] || 'SolvEX'
+  const tabActive = tabs.some((k) => (ALL[k][0] === '/' ? pathname === '/' : pathname.startsWith(ALL[k][0])))
+
   return (
-    <div className={'app' + (menu ? ' menu-open' : '')}>
-      <header className="mobile-bar">
+    <div className="app">
+      <div className="ambient" aria-hidden="true"><i /></div>
+
+      <Glass as="aside" className="sidebar" radius={28} strength={18}>
         <div className="brand"><div className="brand-mark">S</div>SolvEX</div>
-        <button className="btn ghost sm" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="main-nav">{menu ? 'Close' : 'Menu'}</button>
-      </header>
-      {menu && <div className="scrim" onClick={() => setMenu(false)} />}
-      <nav className="side" id="main-nav" aria-label="Main">
-        <div className="brand"><div className="brand-mark">S</div>SolvEX</div>
-        {NAV.filter((g) => can(g.role)).map((g) => (
-          <div key={g.group || 'main'}>
-            {g.group && <h4>{g.group}</h4>}
-            {g.items.filter((i) => can(i[3])).map(([to, icon, text]) => (
-              <NavLink key={to} to={to} end={to === '/'}><Icon name={icon} />{text}</NavLink>
-            ))}
-          </div>
-        ))}
-      </nav>
-      <main className="main">
-        <div className="topbar">
-          <div className="user-chip">
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontWeight: 500 }}>{user.name}</div>
-              <div className="small muted" style={{ textTransform: 'capitalize' }}>{user.role}{user.department ? ` · ${user.department.name}` : ''}</div>
-            </div>
-            <div className="avatar">{user.name[0]}</div>
-            <button className="btn ghost sm" onClick={logout}>Sign out</button>
-          </div>
+        <nav aria-label="Main">
+          {GROUPS.map(([g, keys]) => {
+            const items = keys.filter((k) => can(ALL[k][4]) && can(g === 'Staff' ? 'staff' : g === 'Admin' ? 'admin' : null))
+            if (!items.length) return null
+            return (
+              <div key={g || 'main'}>
+                {g && <h4>{g}</h4>}
+                {items.map((k) => {
+                  const [to, icon, text] = ALL[k]
+                  return <NavLink key={k} className="nav-item" to={to} end={to === '/'}><Icon name={icon} />{text}</NavLink>
+                })}
+              </div>
+            )
+          })}
+        </nav>
+        <div className="me">
+          <div className="avatar" aria-hidden="true">{user.name[0]}</div>
+          <div className="who"><b>{user.name}</b><span>{user.role}{user.department ? ` · ${user.department.name}` : ''}</span></div>
+          <button type="button" className="btn plain icon sm" onClick={logout} aria-label="Sign out" title="Sign out"><Icon name="logout" size={17} /></button>
         </div>
-        <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>
+      </Glass>
+
+      <header className={'navbar' + (scrolled ? ' on' : '')} aria-hidden={!scrolled}><b>{title}</b></header>
+
+      <main className="main" id="main">
+        <ErrorBoundary resetKey={pathname}><div className="page" key={pathname}>{children}</div></ErrorBoundary>
       </main>
+
+      <Glass as="nav" className="tabbar" aria-label="Tabs" radius={31} strength={30}>
+        {tabs.map((k) => {
+          const [to, icon, text] = ALL[k]
+          return <NavLink key={k} to={to} end={to === '/'}><Icon name={icon} size={23} />{text}</NavLink>
+        })}
+        <button type="button" onClick={() => setMore(true)} aria-expanded={more} className={!tabActive && !more ? 'active' : ''}>
+          <Icon name="grid" size={23} />More
+        </button>
+      </Glass>
+
+      {more && (
+        <Modal title="SolvEX" onClose={() => setMore(false)}>
+          <div className="more-grid">
+            {GROUPS.map(([g, keys]) => {
+              const items = keys.filter((k) => inMore(k) && can(ALL[k][4]) && can(g === 'Staff' ? 'staff' : g === 'Admin' ? 'admin' : null))
+              if (!items.length) return null
+              return [
+                g && <small key={g}>{g}</small>,
+                ...items.map((k) => {
+                  const [to, icon, text, tint] = ALL[k]
+                  return <NavLink key={k} to={to}><span className="ico" style={{ background: tint }}><Icon name={icon} strokeWidth={2} /></span>{text}</NavLink>
+                }),
+              ]
+            })}
+          </div>
+          <div className="rows">
+            <Row title={user.name} sub={<span style={{ textTransform: 'capitalize' }}>{user.role}{user.department ? ` · ${user.department.name}` : ''} · {user.email}</span>}
+              end={<div className="avatar" aria-hidden="true">{user.name[0]}</div>} chevron={false} />
+            <button type="button" className="row-item" onClick={logout} style={{ color: 'var(--destructive)', fontWeight: 500 }}>Sign out</button>
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }
@@ -89,14 +156,14 @@ function RequireRole({ role, children }) {
 export default function App() {
   const { user, ready } = useAuth()
   const loc = useLocation()
-  if (!ready) return <Spinner />
+  if (!ready) return <><div className="ambient" aria-hidden="true"><i /></div><Spinner /></>
 
-  // QR codes open /report?loc=CODE; guests can report and whistleblow without an account
+  // QR codes open /report?loc=CODE; guests can report and make confidential reports without an account
   if (!user) {
-    const guestWrap = (el) => <div className="main" style={{ maxWidth: 760, margin: '0 auto' }}>{el}</div>
+    const guestWrap = (el) => <><div className="ambient" aria-hidden="true"><i /></div><main className="guest">{el}</main></>
     if (loc.pathname === '/report' && new URLSearchParams(loc.search).get('loc')) return guestWrap(<Report guest />)
     if (loc.pathname === '/whistleblow') return guestWrap(<Whistleblow guest />)
-    return <Login />
+    return <><div className="ambient" aria-hidden="true"><i /></div><Login /></>
   }
 
   return (
