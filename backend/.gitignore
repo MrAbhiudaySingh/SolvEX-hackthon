@@ -22,3 +22,11 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# built React app (copied in by the Dockerfile)
+/resources/spa.html
+/public/assets/
+/public/woxsen-campus.webp
+/public/manifest.webmanifest
+/public/icon-*.png
+/public/apple-touch-icon.png

@@ -48,21 +48,22 @@ class DatabaseSeeder extends Seeder
         User::create(['name' => 'Meena (Housekeeping)', 'email' => 'housekeeping@campus.test', 'password' => 'password', 'role' => 'staff', 'department_id' => $depts['housekeeping']->id]);
         $students = collect(range(1, 8))->map(fn ($i) => User::create(['name' => "Student $i", 'email' => "student$i@campus.test", 'password' => 'password', 'role' => 'student']));
 
-        // a small campus around one centre point (lat/lng for map heatmaps)
+        // Woxsen University campus, Kamkole. Columns: name, code, building, type, lat, lng,
+        // map_x, map_y (spot on the rendered campus picture from the ECHO project), aliases.
         $locs = collect([
-            ['Boys Hostel A', 'BH-A', 'Hostel Block A', 'hostel', 17.4455, 78.3489, ['bh a', 'hostel a', 'a block']],
-            ['Boys Hostel B', 'BH-B', 'Hostel Block B', 'hostel', 17.4459, 78.3497, ['bh b', 'hostel b', 'b block']],
-            ['Girls Hostel', 'GH-1', 'Girls Hostel', 'hostel', 17.4447, 78.3502, ['gh', 'ladies hostel']],
-            ['Academic Block 1', 'AB-1', 'Academic Block 1', 'academic', 17.4440, 78.3480, ['ab1', 'block 1']],
-            ['Academic Block 2', 'AB-2', 'Academic Block 2', 'academic', 17.4436, 78.3490, ['ab2', 'block 2']],
-            ['Central Library', 'LIB', 'Library', 'academic', 17.4443, 78.3470, ['library']],
-            ['Main Canteen', 'CAN', 'Food Court', 'canteen', 17.4450, 78.3475, ['canteen', 'food court']],
-            ['Mess Hall', 'MESS', 'Mess', 'canteen', 17.4462, 78.3483, ['mess']],
-            ['Sports Complex', 'SPORTS', 'Sports Complex', 'sports', 17.4430, 78.3505, ['gym', 'ground', 'sports']],
-            ['Main Auditorium', 'AUDI', 'Auditorium', 'academic', 17.4438, 78.3465, ['auditorium', 'audi']],
-            ['Main Gate', 'GATE', 'Main Gate', 'outdoor', 17.4425, 78.3460, ['gate', 'entrance']],
-            ['Computer Lab 3', 'LAB-3', 'Academic Block 2', 'academic', 17.4435, 78.3492, ['lab 3', 'computer lab']],
-        ])->mapWithKeys(fn ($l) => [$l[1] => Location::create(['name' => $l[0], 'code' => $l[1], 'building' => $l[2], 'type' => $l[3], 'lat' => $l[4], 'lng' => $l[5], 'aliases' => $l[6]])]);
+            ['Boys Hostel A', 'BH-A', 'Hostel Block A', 'hostel', 17.649, 77.7968, 0.662, 0.3, ['bh a', 'hostel a', 'a block']],
+            ['Boys Hostel B', 'BH-B', 'Hostel Block B', 'hostel', 17.6494, 77.7982, 0.7, 0.29, ['bh b', 'hostel b', 'b block']],
+            ['Girls Hostel', 'GH-1', 'Girls Hostel', 'hostel', 17.6486, 77.8003, 0.7972, 0.753, ['gh', 'ladies hostel']],
+            ['Academic Block 1', 'AB-1', 'Academic Block 1', 'academic', 17.6452, 77.7972, 0.3, 0.42, ['ab1', 'block 1']],
+            ['Academic Block 2', 'AB-2', 'Academic Block 2', 'academic', 17.6447, 77.799, 0.345, 0.48, ['ab2', 'block 2']],
+            ['Central Library', 'LIB', 'Library', 'academic', 17.6458, 77.7983, 0.4197, 0.5431, ['library']],
+            ['Oval Dining Hall', 'CAN', 'Oval Dining Hall', 'canteen', 17.64252, 77.79795, 0.7449, 0.4602, ['canteen', 'food court', 'oval']],
+            ['Mess Hall', 'MESS', 'Mess', 'canteen', 17.648, 77.7986, 0.7278, 0.6905, ['mess']],
+            ['Sports Complex', 'SPORTS', 'Sports Complex', 'sports', 17.6432, 77.7955, 0.8545, 0.4623, ['gym', 'ground', 'sports']],
+            ['Main Auditorium', 'AUDI', 'Amphitheatre', 'academic', 17.64693, 77.79999, 0.248, 0.59, ['auditorium', 'audi']],
+            ['Main Gate', 'GATE', 'Main Gate', 'outdoor', 17.6402, 77.7978, 0.04, 0.79, ['gate', 'entrance']],
+            ['Computer Lab 3', 'LAB-3', 'Academic Block 2', 'academic', 17.6444, 77.7993, 0.33, 0.56, ['lab 3', 'computer lab']],
+        ])->mapWithKeys(fn ($l) => [$l[1] => Location::create(['name' => $l[0], 'code' => $l[1], 'building' => $l[2], 'type' => $l[3], 'lat' => $l[4], 'lng' => $l[5], 'map_x' => $l[6], 'map_y' => $l[7], 'aliases' => $l[8]])]);
 
         $svc = app(ComplaintService::class);
 
